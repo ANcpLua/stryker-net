@@ -29,6 +29,18 @@ public class TestingPlatformClientTests
     }
 
     [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void IsTestHostController_ReflectsTheMultiConnectionProviderCapability(bool multiConnectionProvider)
+    {
+        _mtpClient.SetupGet(client => client.Capabilities)
+            .Returns(CreateCapabilities(multiConnectionProvider));
+        using var client = CreateClient();
+
+        client.IsTestHostController.ShouldBe(multiConnectionProvider);
+    }
+
+    [TestMethod]
     public async Task DiscoverTestsAsync_MapsSourceClientUpdates()
     {
         var sourceUpdate = CreateUpdate(
@@ -285,7 +297,7 @@ public class TestingPlatformClientTests
             client => client.TestNodesUpdated += null,
             new MtpTestNodeUpdateEventArgs(Guid.NewGuid(), updates));
 
-    private static MtpServerCapabilities CreateCapabilities()
+    private static MtpServerCapabilities CreateCapabilities(bool multiConnectionProvider = false)
         => new(
             serverProcessId: 1,
             serverName: "test-server",
@@ -294,7 +306,7 @@ public class TestingPlatformClientTests
             multiRequestSupport: false,
             vstestProviderSupport: false,
             supportsAttachments: false,
-            multiConnectionProvider: false);
+            multiConnectionProvider: multiConnectionProvider);
 
     private static MtpTestNodeUpdate CreateUpdate(
         string uid = "test-1",

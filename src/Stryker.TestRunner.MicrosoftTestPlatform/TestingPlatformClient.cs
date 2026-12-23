@@ -26,6 +26,8 @@ internal sealed class TestingPlatformClient : ITestingPlatformClient
 
     public int ExitCode => _processHandler.ExitCode;
 
+    public bool IsTestHostController => _client.Capabilities is { MultiConnectionProvider: true };
+
     public async Task<int> WaitServerProcessExitAsync()
     {
         await _processHandler.WaitForExitAsync();

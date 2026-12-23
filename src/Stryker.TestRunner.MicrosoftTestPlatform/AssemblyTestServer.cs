@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using Stryker.Abstractions.Exceptions;
 using Stryker.Abstractions.Options;
 using Stryker.TestRunner.MicrosoftTestPlatform.Models;
 
@@ -92,6 +93,16 @@ internal sealed class AssemblyTestServer : IDisposable
             }
 
             await _client.InitializeAsync(cancellationToken).ConfigureAwait(false);
+            if (_client.IsTestHostController)
+            {
+                // A graceful stop would wait in vain: the controller doesn't read an exit notification.
+                await StopAsync(force: true).ConfigureAwait(false);
+                throw new InputException(
+                    $"Test application '{Path.GetFileName(_assembly)}' runs its tests in a child process, which Stryker does not support.",
+                    "An enabled Microsoft.Testing.Platform extension, such as code coverage, hang dump or crash dump, needs that child process. " +
+                    "Turn the extension off for the mutation test run, for example by removing all of its options from 'commandLineOptions' in testconfig.json.");
+            }
+
             _isInitialized = true;
 
             _logger.LogDebug("{RunnerId}: Test server started successfully for {Assembly}", _runnerId, _assembly);

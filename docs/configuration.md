@@ -236,6 +236,8 @@ Available options:
 
 The MTP test runner is a modern alternative that provides better performance in certain scenarios and supports newer testing frameworks like TUnit. However, it's still in preview and may have limitations compared to the VsTest runner.
 
+The MTP test runner doesn't support extensions that run the tests in a child process, such as code coverage, hang dump and crash dump. Turn them off for the mutation test run, for example by removing all of their options from `commandLineOptions` in `testconfig.json`.
+
 ### `mutation-level` &lt;`level`&gt;
 
 Default: `Standard`  

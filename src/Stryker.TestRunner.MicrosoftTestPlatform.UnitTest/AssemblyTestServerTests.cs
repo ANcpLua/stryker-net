@@ -104,6 +104,25 @@ public class AssemblyTestServerTests
     }
 
     [TestMethod]
+    public async Task StartAsync_WhenTestHostControllerConnects_ExplainsItAndKillsTheProcess()
+    {
+        _client.SetupGet(client => client.IsTestHostController).Returns(true);
+        using var server = CreateServer();
+
+        var exception = await Should.ThrowAsync<InputException>(() => server.StartAsync());
+
+        exception.Message.ShouldContain("assembly.dll");
+        exception.Message.ShouldContain("child process");
+        exception.Details.ShouldContain("testconfig.json");
+        server.IsInitialized.ShouldBeFalse();
+        _processHandle.Verify(process => process.Kill(), Times.Once);
+        _client.Verify(client => client.ExitAsync(It.IsAny<bool>()), Times.Never);
+        _client.Verify(client => client.Dispose(), Times.Once);
+        _process.Verify(process => process.Dispose(), Times.Once);
+        _listener.Verify(listener => listener.Stop(), Times.Once);
+    }
+
+    [TestMethod]
     public async Task StartAsync_WhenFactoryThrows_PropagatesFailure()
     {
         _factory.Setup(factory => factory.CreateListener()).Throws(new InvalidOperationException("boom"));
